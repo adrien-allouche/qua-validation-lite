@@ -12,4 +12,5 @@ def test_qubit_frequency_is_5_05_ghz(config):
     qubit = config["elements"]["qubit"]
     lo = qubit["mixInputs"]["lo_frequency"]
     if_ = qubit["intermediate_frequency"]
-    assert lo + if_ == pytest.approx(expected_frequency), f"{lo} + {if_} = 5000000050.0, expected {expected_frequency}"
+    frequency_sum = lo + if_
+    assert lo + if_ == pytest.approx(expected_frequency), f"{lo} + {if_} = {frequency_sum}, expected {expected_frequency}"

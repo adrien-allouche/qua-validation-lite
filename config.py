@@ -20,7 +20,6 @@ config = {
             },
         }
     },
-    # TODO: "pulses", "waveforms", "mixers"
     "pulses": {
         "const_pulse": {
             "operation": "control",
