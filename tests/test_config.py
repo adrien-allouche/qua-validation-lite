@@ -13,4 +13,20 @@ def test_qubit_frequency_is_5_05_ghz(config):
     lo = qubit["mixInputs"]["lo_frequency"]
     if_ = qubit["intermediate_frequency"]
     frequency_sum = lo + if_
-    assert lo + if_ == pytest.approx(expected_frequency), f"{lo} + {if_} = {frequency_sum}, expected {expected_frequency}"
+    assert frequency_sum == pytest.approx(expected_frequency), f"{lo} + {if_} = {frequency_sum}, expected {expected_frequency}"
+
+
+def test_mixer_frequencies_match_qubit(config):
+    qubit = config["elements"]["qubit"]
+    mixer_name = qubit["mixInputs"]["mixer"]
+    mixer_calibration = config["mixers"][mixer_name][0]
+    mixer_calibration_if = mixer_calibration["intermediate_frequency"]
+    qubit_if = qubit["intermediate_frequency"]
+
+    assert mixer_calibration_if == qubit_if, f"Mixer '{mixer_name}' IF is {mixer_calibration_if}, but qubit IF is {qubit_if}"
+
+    mixer_calibration_lo = mixer_calibration["lo_frequency"]
+    qubit_lo = qubit["mixInputs"]["lo_frequency"]
+
+    assert mixer_calibration_lo == qubit_lo, f"Mixer '{mixer_name}' LO is {mixer_calibration_lo}, but qubit LO is {qubit_lo}"
+
