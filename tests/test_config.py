@@ -41,3 +41,6 @@ def test_mixer_frequencies_match_qubit(config):
 def test_pulse_has_expected_length(config, pulse_name, expected_length):
     actual_pulse_length = config["pulses"][pulse_name]["length"]
     assert actual_pulse_length == expected_length, f"Pulse '{pulse_name}' has actual length {actual_pulse_length} ns, but expected length is {expected_length} ns"
+
+
+
