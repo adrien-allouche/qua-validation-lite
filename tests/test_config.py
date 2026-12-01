@@ -30,3 +30,14 @@ def test_mixer_frequencies_match_qubit(config):
 
     assert mixer_calibration_lo == qubit_lo, f"Mixer '{mixer_name}' LO is {mixer_calibration_lo}, but qubit LO is {qubit_lo}"
 
+
+@pytest.mark.parametrize(
+    "pulse_name, expected_length",
+    [
+        ("const_pulse", 100),
+        ("x180_pulse", 40),
+    ],
+)
+def test_pulse_has_expected_length(config, pulse_name, expected_length):
+    actual_pulse_length = config["pulses"][pulse_name]["length"]
+    assert actual_pulse_length == expected_length, f"Pulse '{pulse_name}' has actual length {actual_pulse_length} ns, but expected length is {expected_length} ns"
