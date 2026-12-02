@@ -1,4 +1,3 @@
-from qm.api.models import channel
 
 MIN_PULSE_LENGTH_NS = 16
 CLOCK_CYCLE_NS = 4
@@ -45,10 +44,10 @@ def find_invalid_pulse_lengths(config):
     for pulse_name, pulse_params in config["pulses"].items():
         length = pulse_params["length"]
         if length < MIN_PULSE_LENGTH_NS:
-            error_message = f"Pulse '{pulse_name}': length '{length}' ns is shorter than the minimum 16 ns."
+            error_message = f"Pulse '{pulse_name}': length {length} ns is shorter than the minimum {MIN_PULSE_LENGTH_NS} ns."
             error_list.append(error_message)
         if length % CLOCK_CYCLE_NS != 0:
-            error_message = f"Pulse '{pulse_name}': length '{length}' ns is not a multiple of the 4 ns clock cycle."
+            error_message = f"Pulse '{pulse_name}': length {length} ns is not a multiple of the {CLOCK_CYCLE_NS} ns clock cycle."
             error_list.append(error_message)
 
     return error_list

@@ -56,6 +56,7 @@ def test_find_invalid_pulse_lengths_accepts_valid_length(config, length):
     [
         pytest.param(12, ["shorter than"], id="12ns-too-short"),
         pytest.param(17, ["not a multiple"], id="17ns-off-clock-grid"),
+        pytest.param(18, ["not a multiple"], id="18ns-even-but-off-grid"),
         pytest.param(10, ["shorter than", "not a multiple"], id="10ns-both-rules"),
     ],
 )
