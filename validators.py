@@ -1,3 +1,8 @@
+from qm.api.models import channel
+
+MIN_PULSE_LENGTH_NS = 16
+CLOCK_CYCLE_NS = 4
+
 def find_missing_pulses(config):
     """Return a list of error messages, one per operation whose pulse
     is not defined in config["pulses"]. Empty list = no error."""
@@ -30,3 +35,20 @@ def find_missing_waveforms(config):
 
     return error_list
 
+
+def find_invalid_pulse_lengths(config):
+    """Return a list of error messages, one per pulse whose
+    length is not a multiple of 4 ns and/or shorter than 16 ns. Empty list = no error.
+    """
+    error_list = []
+
+    for pulse_name, pulse_params in config["pulses"].items():
+        length = pulse_params["length"]
+        if length < MIN_PULSE_LENGTH_NS:
+            error_message = f"Pulse '{pulse_name}': length '{length}' ns is shorter than the minimum 16 ns."
+            error_list.append(error_message)
+        if length % CLOCK_CYCLE_NS != 0:
+            error_message = f"Pulse '{pulse_name}': length '{length}' ns is not a multiple of the 4 ns clock cycle."
+            error_list.append(error_message)
+
+    return error_list

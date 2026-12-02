@@ -1,4 +1,6 @@
-from validators import find_missing_pulses, find_missing_waveforms
+import pytest
+
+from validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths
 
 
 def test_find_missing_pulses_on_valid_config_returns_no_error(config):
@@ -38,3 +40,36 @@ def test_find_missing_waveforms_reports_pulse_channel_and_missing_waveform(confi
     assert broken_pulse in error, f"Expected pulse '{broken_pulse}' in error message, got: {error}"
     assert f"channel '{broken_channel}'" in error, f"Expected channel '{broken_channel}' in error message, got: {error}"
     assert missing_waveform in error, f"Expected waveform '{missing_waveform}' in error message, got: {error}"
+
+
+@pytest.mark.parametrize("length", [16, 20, 320])
+def test_find_invalid_pulse_lengths_accepts_valid_length(config, length):
+    config["pulses"]["x180_pulse"]["length"] = length
+
+    error_list = find_invalid_pulse_lengths(config)
+
+    assert error_list == [], f"Valid length {length} ns was rejected: {error_list}"
+
+
+@pytest.mark.parametrize(
+    "length, expected_fragments",
+    [
+        pytest.param(12, ["shorter than"], id="12ns-too-short"),
+        pytest.param(17, ["not a multiple"], id="17ns-off-clock-grid"),
+        pytest.param(10, ["shorter than", "not a multiple"], id="10ns-both-rules"),
+    ],
+)
+def test_find_invalid_pulse_lengths_rejects_invalid_length(config, length, expected_fragments):
+    config["pulses"]["x180_pulse"]["length"] = length
+
+    error_list = find_invalid_pulse_lengths(config)
+
+    assert len(error_list) == len(expected_fragments), (
+        f"Length {length} ns: expected {len(expected_fragments)} error(s), "
+        f"got {len(error_list)}: {error_list}"
+    )
+    for fragment in expected_fragments:
+        assert any(fragment in error for error in error_list), (
+            f"Length {length} ns: expected '{fragment}' in one of the errors, "
+            f"got: {error_list}"
+        )
