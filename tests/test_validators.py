@@ -1,6 +1,6 @@
 import pytest
 
-from validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, validate_config
+from qua_validation.validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, validate_config
 
 
 def test_find_missing_pulses_on_valid_config_returns_no_error(config):
@@ -91,7 +91,11 @@ def test_validate_config_reports_errors_from_all_validators(config):
     length = 18
     config["pulses"]["x180_pulse"]["length"] = length
 
-    expected_fragments = [f"pulse '{missing_pulse}' is not defined", f"waveform '{missing_waveform}' is not defined", f"length {length} ns is not a multiple of the"]
+    expected_fragments = [
+        f"pulse '{missing_pulse}' is not defined",
+        f"waveform '{missing_waveform}' is not defined",
+        f"length {length} ns is not a multiple of the"
+    ]
 
     error_list = validate_config(config)
 
@@ -101,6 +105,3 @@ def test_validate_config_reports_errors_from_all_validators(config):
         assert any(fragment in error for error in error_list), (
             f"Expected '{fragment}' in one of the errors, got: {error_list}"
         )
-
-
-
