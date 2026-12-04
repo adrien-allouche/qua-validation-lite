@@ -1,4 +1,3 @@
-
 MIN_PULSE_LENGTH_NS = 16
 CLOCK_CYCLE_NS = 4
 
@@ -51,3 +50,18 @@ def find_invalid_pulse_lengths(config):
             error_list.append(error_message)
 
     return error_list
+
+
+VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths]
+
+
+def validate_config(config):
+    """Validate the config and return a list of errors."""
+    error_list = []
+
+    for validator in VALIDATORS:
+        errors = validator(config)
+        error_list.extend(errors)
+
+    return error_list
+
