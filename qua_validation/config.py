@@ -1,3 +1,7 @@
+from qua_validation.waveforms import gaussian
+
+X180_LENGTH_NS = 40
+
 config = {
     "version": 1,
     "controllers": {
@@ -28,7 +32,7 @@ config = {
         },
         "x180_pulse": {
             "operation": "control",
-            "length": 40,
+            "length": X180_LENGTH_NS,
             "waveforms": {"I": "x180_wf", "Q": "zero_wf"},
         },
     },
@@ -42,8 +46,8 @@ config = {
             "sample": 0.0,
         },
         "x180_wf": {
-            "type": "constant",
-            "sample": 0.3,
+            "type": "arbitrary",
+            "samples": gaussian(0.3, X180_LENGTH_NS, X180_LENGTH_NS / 5),
         },
     },
     "mixers": {
