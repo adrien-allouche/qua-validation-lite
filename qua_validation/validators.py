@@ -1,5 +1,6 @@
 MIN_PULSE_LENGTH_NS = 16
 CLOCK_CYCLE_NS = 4
+REQUIRED_WAVEFORM_KEY = {"constant": "sample", "arbitrary": "samples"}
 
 def find_missing_pulses(config):
     """Return a list of error messages, one per operation whose pulse
@@ -52,6 +53,29 @@ def find_invalid_pulse_lengths(config):
     return error_list
 
 
+def find_malformed_waveforms(config):
+    """Return an error for each waveform with an unknown type or a missing required key."""
+    error_list = []
+    for waveform_name, waveform_params in config["waveforms"].items():
+        waveform_type = waveform_params.get("type")
+
+        if waveform_type not in REQUIRED_WAVEFORM_KEY:
+            error_list.append(
+                f"Waveform '{waveform_name}': unknown type '{waveform_type}', "
+                f"expected one of {sorted(REQUIRED_WAVEFORM_KEY)}"
+            )
+            continue
+
+        required_key = REQUIRED_WAVEFORM_KEY[waveform_type]
+        if required_key not in waveform_params:
+            error_list.append(
+                f"Waveform '{waveform_name}': type '{waveform_type}' requires key "
+                f"'{required_key}', got keys {sorted(waveform_params)} instead"
+            )
+
+    return error_list
+
+
 VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths]
 
 
@@ -64,4 +88,5 @@ def validate_config(config):
         error_list.extend(errors)
 
     return error_list
+
 

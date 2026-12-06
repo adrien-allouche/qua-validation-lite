@@ -1,6 +1,7 @@
 import pytest
 
-from qua_validation.validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, validate_config
+from qua_validation.validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, \
+    validate_config, find_malformed_waveforms
 
 
 def test_find_missing_pulses_on_valid_config_returns_no_error(config):
@@ -99,9 +100,59 @@ def test_validate_config_reports_errors_from_all_validators(config):
 
     error_list = validate_config(config)
 
-    assert len(error_list) ==len(expected_fragments), f"Expected {len(expected_fragments)} errors, got {len(error_list)} in error_list: {error_list}"
+    assert len(error_list) == len(
+        expected_fragments), f"Expected {len(expected_fragments)} errors, got {len(error_list)} in error_list: {error_list}"
 
     for fragment in expected_fragments:
         assert any(fragment in error for error in error_list), (
             f"Expected '{fragment}' in one of the errors, got: {error_list}"
         )
+
+
+def test_find_malformed_waveforms_on_valid_config_returns_no_error(config):
+    error_list = find_malformed_waveforms(config)
+    assert error_list == [], f"Found errors in config: {error_list}"
+
+
+@pytest.mark.parametrize(
+    "waveform_name, broken_waveform, expected_fragments",
+    [
+        pytest.param(
+            "const_wf",
+            {"type": "constant", "samples": [0.2]},
+            ["Waveform 'const_wf'", "type 'constant'", "requires key 'sample'"],
+            id="constant-without-sample",
+        ),
+        pytest.param(
+            "x180_wf",
+            {"type": "arbitrary", "sample": 0.3},
+            ["Waveform 'x180_wf'", "type 'arbitrary'", "requires key 'samples'"],
+            id="arbitrary-without-samples",
+        )
+    ]
+)
+def test_find_malformed_waveforms_reports_missing_required_key(
+        config, waveform_name, broken_waveform, expected_fragments
+):
+    config["waveforms"][waveform_name] = broken_waveform
+    error_list = find_malformed_waveforms(config)
+
+    assert len(error_list) == 1, f"Expected exactly one error, got: {error_list}"
+
+    for fragment in expected_fragments:
+        assert fragment in error_list[0], f"'{fragment}' not found in: {error_list[0]}"
+
+
+def test_find_malformed_waveforms_reports_unknown_type(config):
+    config["waveforms"]["const_wf"] = {"type": "triangle", "sample": 0.2}
+
+    error_list = find_malformed_waveforms(config)
+
+    assert len(error_list) == 1, f"Expected exactly one error, got: {error_list}"
+    expected_fragments = [
+        "Waveform 'const_wf'",
+        "unknown type 'triangle'",
+        "expected one of ['arbitrary', 'constant']",
+    ]
+    for fragment in expected_fragments:
+        assert fragment in error_list[0], f"'{fragment}' not found in: {error_list[0]}"
