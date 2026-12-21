@@ -76,6 +76,23 @@ def find_malformed_waveforms(config):
     return error_list
 
 
+def find_sample_count_mismatches(config):
+    """Return a list of error messages, one per sample count mismatch."""
+    error_list = []
+    for pulse_name, pulse_params in config["pulses"].items():
+        for channel, waveform_name in pulse_params["waveforms"].items():
+            waveform = config["waveforms"].get(waveform_name)
+            if waveform is None:
+                continue
+            if waveform.get("type") != "arbitrary" or "samples" not in waveform:
+                continue
+            sample_count = len(waveform["samples"])
+            if sample_count != pulse_params["length"]:
+                error_message = f"Pulse '{pulse_name}', channel '{channel}': waveform '{waveform_name}' has {sample_count} samples, expected {pulse_params['length']} (pulse length)"
+                error_list.append(error_message)
+    return error_list
+
+
 VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, find_malformed_waveforms]
 
 
@@ -88,5 +105,4 @@ def validate_config(config):
         error_list.extend(errors)
 
     return error_list
-
 

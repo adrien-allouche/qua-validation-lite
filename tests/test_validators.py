@@ -1,7 +1,7 @@
 import pytest
 
 from qua_validation.validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, \
-    validate_config, find_malformed_waveforms
+    validate_config, find_malformed_waveforms, find_sample_count_mismatches
 
 
 def test_find_missing_pulses_on_valid_config_returns_no_error(config):
@@ -160,3 +160,8 @@ def test_find_malformed_waveforms_reports_unknown_type(config):
     ]
     for fragment in expected_fragments:
         assert fragment in error_list[0], f"'{fragment}' not found in: {error_list[0]}"
+
+
+def test_find_sample_count_mismatches_on_valid_config_return_no_error(config):
+    error_list = find_sample_count_mismatches(config)
+    assert error_list == [], f"Found errors in config: {error_list}"
