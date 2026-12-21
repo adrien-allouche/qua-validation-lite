@@ -76,7 +76,7 @@ def find_malformed_waveforms(config):
     return error_list
 
 
-VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths]
+VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, find_malformed_waveforms]
 
 
 def validate_config(config):

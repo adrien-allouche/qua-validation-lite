@@ -92,10 +92,14 @@ def test_validate_config_reports_errors_from_all_validators(config):
     length = 18
     config["pulses"]["x180_pulse"]["length"] = length
 
+    malformed_waveform = "zero_wf"
+    config["waveforms"][malformed_waveform] = {"type": "constant", "samples": [0.0]}
+
     expected_fragments = [
         f"pulse '{missing_pulse}' is not defined",
         f"waveform '{missing_waveform}' is not defined",
-        f"length {length} ns is not a multiple of the"
+        f"length {length} ns is not a multiple of the",
+        f"Waveform '{malformed_waveform}': type 'constant' requires key 'sample',",
     ]
 
     error_list = validate_config(config)
