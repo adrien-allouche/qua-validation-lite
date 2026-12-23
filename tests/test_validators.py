@@ -1,7 +1,9 @@
 import pytest
 
+from qua_validation.config import X180_LENGTH_NS
 from qua_validation.validators import find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, \
     validate_config, find_malformed_waveforms, find_sample_count_mismatches
+from qua_validation import waveforms
 
 
 def test_find_missing_pulses_on_valid_config_returns_no_error(config):
@@ -165,3 +167,22 @@ def test_find_malformed_waveforms_reports_unknown_type(config):
 def test_find_sample_count_mismatches_on_valid_config_return_no_error(config):
     error_list = find_sample_count_mismatches(config)
     assert error_list == [], f"Found errors in config: {error_list}"
+
+
+def test_find_sample_count_mismatches_reports_wrong_samples_number(config):
+    config["waveforms"]["x180_wf"]["samples"] = config["waveforms"]["x180_wf"]["samples"][:39]
+
+    error_list = find_sample_count_mismatches(config)
+
+    assert len(error_list) == 1, f"Expected exactly one error, got: {error_list}"
+    expected_fragments = [
+        "Pulse 'x180_pulse'",
+        "channel 'I'",
+        "waveform 'x180_wf'",
+        "has 39 samples",
+        "expected 40",
+    ]
+    for fragment in expected_fragments:
+        assert fragment in error_list[0], f"'{fragment}' not found in: {error_list[0]}"
+
+
