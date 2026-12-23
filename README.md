@@ -12,6 +12,8 @@ server. The idea here is to catch these errors earlier, in plain Python.
 - every operation points to a defined pulse
 - every pulse (I and Q) points to a defined waveform
 - pulse length is at least 16 ns and a multiple of 4 ns
+- every waveform has a known type and its required key (`sample` or `samples`)
+- an arbitrary waveform has as many samples as the pulse length (1 sample per ns)
 
 `validate_config(config)` runs all the checks and returns a list of errors:
 
@@ -19,6 +21,8 @@ server. The idea here is to catch these errors earlier, in plain Python.
 Element 'qubit', operation 'x90': pulse 'x90_pulse' is not defined
 Pulse 'const_pulse', channel 'Q': waveform 'ramp_wf' is not defined
 Pulse 'x180_pulse': length 18 ns is not a multiple of the 4 ns clock cycle.
+Waveform 'const_wf': type 'constant' requires key 'sample', got keys ['samples', 'type'] instead.
+Pulse 'x180_pulse', channel 'I': waveform 'x180_wf' has 39 samples, expected 40 (pulse length)
 ```
 
 There is also a `gaussian()` function that builds a Gaussian waveform
@@ -47,7 +51,6 @@ reviewer.
 
 Work in progress. Still to do:
 
-- use the Gaussian waveform in the config and check its length
 - check amplitudes stay within ±0.5 V
 - check the IQ envelope
 - add GitHub Actions CI
