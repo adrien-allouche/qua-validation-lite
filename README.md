@@ -1,5 +1,7 @@
 # QUA Validation Lite
 
+![Tests](https://github.com/adrien-allouche/qua-validation-lite/actions/workflows/tests.yml/badge.svg)
+
 Pytest checks for Quantum Machines QUA configurations.
 
 When working offline, the `qm-qua` SDK accepts a config with errors, for
@@ -21,7 +23,7 @@ server. The idea here is to catch these errors earlier, in plain Python.
 Element 'qubit', operation 'x90': pulse 'x90_pulse' is not defined
 Pulse 'const_pulse', channel 'Q': waveform 'ramp_wf' is not defined
 Pulse 'x180_pulse': length 18 ns is not a multiple of the 4 ns clock cycle.
-Waveform 'const_wf': type 'constant' requires key 'sample', got keys ['samples', 'type'] instead.
+Waveform 'const_wf': type 'constant' requires key 'sample', got keys ['samples', 'type'] instead
 Pulse 'x180_pulse', channel 'I': waveform 'x180_wf' has 39 samples, expected 40 (pulse length)
 ```
 
