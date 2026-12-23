@@ -93,7 +93,7 @@ def find_sample_count_mismatches(config):
     return error_list
 
 
-VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, find_malformed_waveforms]
+VALIDATORS = [find_missing_pulses, find_missing_waveforms, find_invalid_pulse_lengths, find_malformed_waveforms, find_sample_count_mismatches]
 
 
 def validate_config(config):
